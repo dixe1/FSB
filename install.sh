@@ -1,0 +1,71 @@
+#!/bin/bash
+cd "$(dirname "$(readlink -f "$0")")" || exit 1
+
+
+GREEN=$'\033[0;32m'
+YELLOW=$'\033[0;33m'
+BLUE=$'\033[0;34m'
+RED=$'\033[0;31m'
+RESET=$'\033[0m'
+
+INFO="${BLUE}[ INFO ]${RESET}"
+WARNING="${YELLOW}[ WARNING ]${RESET}"
+ERROR="${RED}[ ERROR ]${RESET}"
+QUESTION="${YELLOW}[ ? ]${RESET}"
+OK="${GREEN}[ OK ]${RESET}"
+
+
+required_package() {
+    if command -v "$1" &> /dev/null; then
+        return 0
+    fi
+
+    echo "${INFO} $1 is not installed."
+    echo "${INFO} Installing $1..."
+
+    if ! sudo pacman -S --needed "$1"; then
+        echo "${ERROR} Failed to install $1."
+        exit 1
+    fi
+
+    echo "${OK} "$1" has been installed successfully."
+    return 0
+}
+
+
+# Downloading dependencies
+required_package "jq"
+required_package "gocryptfs"
+
+# Loading config
+CONFIG="config.jsonc"
+use_cowsay=$(jq -r '.use_cowsay' "$CONFIG")
+encrypted_folder=$(jq -r '.encrypted_folder' "$CONFIG")
+
+if [ "$use_cowsay" = true ]; then
+    required_package "cowsay"
+fi
+required_package "$(jq -r '.browser' "$CONFIG")"
+
+
+if [ -d "$encrypted_folder" ]; then
+    echo "${INFO} Browser files exist, reinstaling..."
+    echo "${WARNING} Data like cookies, browsing history or saved passwords will be deleted"
+    read -r -p "${QUESTION} Do you want to continue? (y/N): " answer
+    case "$answer" in
+    [Yy]|[Yy][Ee][Ss])
+        ;;
+    [Nn]|[Nn][Oo])
+        echo "${INFO} Aborted."
+        exit 0
+        ;;
+    *)
+        echo "${INFO} Aborted."
+        exit 0
+        ;;
+    esac
+    rm -rf "$encrypted_folder"
+fi
+
+mkdir "$encrypted_folder"
+gocryptfs -init "$encrypted_folder"

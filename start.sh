@@ -2,7 +2,7 @@
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
 # Loading config
-CONFIG="config.jsonc"
+CONFIG="config.json"
 encrypted_folder=$(jq -r '.encrypted_folder' "$CONFIG")
 decrypted_folder=$(jq -r '.decrypted_folder' "$CONFIG")
 browser=$(jq -r '.browser' "$CONFIG")
@@ -16,13 +16,13 @@ gocryptfs "$encrypted_folder" "$decrypted_folder" || exit 1
 "$browser" --no-remote --profile "$decrypted_folder" "$@" 2>/dev/null & PID=$!
 
 if [ "$use_cowsay" = true ]; then
-    read -p "$(cowsay Press ENTER to secure browser)"
+    cowsay $'Browser is running.\n Close it to secure your data.'
 else
-    read -p "Press ENTER to secure browser"
+    printf "Browser is running.\n Close it to secure your data."
 fi
 
-kill "$PID"
-wait "$PID" 2>/dev/null
+wait "$PID"
+
 
 fusermount3 -u "$decrypted_folder"
 rmdir "$decrypted_folder"

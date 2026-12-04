@@ -1,6 +1,7 @@
 #!/bin/bash
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
-
+INSTALL_DIR="$HOME/.local/bin"
+PROJECT_DIR="$(pwd)"
 
 GREEN=$'\033[0;32m'
 YELLOW=$'\033[0;33m'
@@ -28,7 +29,7 @@ required_package() {
         exit 1
     fi
 
-    echo "${OK} "$1" has been installed successfully."
+    echo "${OK} $1 has been installed successfully."
     return 0
 }
 
@@ -38,7 +39,7 @@ required_package "jq"
 required_package "gocryptfs"
 
 # Loading config
-CONFIG="config.jsonc"
+CONFIG="config.json"
 use_cowsay=$(jq -r '.use_cowsay' "$CONFIG")
 encrypted_folder=$(jq -r '.encrypted_folder' "$CONFIG")
 
@@ -69,3 +70,10 @@ fi
 
 mkdir "$encrypted_folder"
 gocryptfs -init "$encrypted_folder"
+
+
+# Post installation steps
+mkdir -p "$INSTALL_DIR"
+chmod +x "$PROJECT_DIR/start.sh"
+ln -sf "$PROJECT_DIR/start.sh" "$INSTALL_DIR/feb"\
+echo "${OK} FEB installed successfully!"

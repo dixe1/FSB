@@ -51,6 +51,7 @@ case "$ID" in
 esac
 
 # Installs a package if it is not already installed
+# Handles errors and exits if the installation fails, no need for `exit_if_error`
 required_package() {
     if command -v "$1" &> /dev/null; then
         return 0
@@ -70,7 +71,6 @@ required_package() {
     echo "${OK} $1 has been installed successfully."
     return 0
 }
-
 
 # Downloading dependencies
 required_package "jq"
@@ -103,11 +103,17 @@ if [ -d "$encrypted_folder" ]; then
         exit 0
         ;;
     esac
-    rm -rf "$encrypted_folder"
+    if ! rm -rf "$encrypted_folder"; then
+        echo "${ERROR} Failed to delete $encrypted_folder."
+        exit 1
+    fi
 fi
 
 mkdir "$encrypted_folder"
-gocryptfs -init "$encrypted_folder"
+if ! gocryptfs -init "$encrypted_folder"; then  
+    echo "${ERROR} Failed to initialize folder $encrypted_folder."
+    exit 1
+fi
 
 
 # Post installation steps

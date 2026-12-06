@@ -6,11 +6,16 @@
 # ================
 YELLOW=$'\033[0;33m'
 RESET=$'\033[0m'
+BLUE=$'\033[0;34m'
+RED=$'\033[0;31m'
 
 # ================
 # LOG PREFIXES
 # ================
 QUESTION="${YELLOW}[ ? ]${RESET}"
+ERROR="${RED}[ ERROR ]${RESET}"
+WARNING="${YELLOW}[ WARNING ]${RESET}"
+INFO="${BLUE}[ INFO ]${RESET}"
 
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
@@ -50,8 +55,12 @@ if [ "$1" = "--wipe" ]; then
         exit 0
         ;;
     esac
-    rm -rf "$encrypted_folder"
-    exit
+
+    if ! rm -rf "$encrypted_folder"; then
+        echo "${ERROR} Failed to delete $encrypted_folder."
+        exit 1
+    fi
+    exit 0
 fi
 
 
@@ -60,28 +69,47 @@ fi
 # ===========================
 # "-passwd" Becouse gocryptfs uses that
 if [ "$1" = "--reset-password" ]|| [ "$1" = "-passwd" ]; then
-    gocryptfs -passwd "$encrypted_folder"
-    exit
+    if ! gocryptfs -passwd "$encrypted_folder"; then
+        echo "${ERROR} Failed to reset password for $encrypted_folder."
+        exit 1
+    fi
+    exit 0
 fi
 
 
 # ================
 # Main script
 # ================
+
+if [ ! -d "$encrypted_folder" ]; then
+    echo "${ERROR} Encrypted folder $encrypted_folder does not exist. Please run fsb --reinstall."
+    exit 1
+fi
+
+
 mkdir -p "$decrypted_folder"
-gocryptfs "$encrypted_folder" "$decrypted_folder" || exit 1
+if ! gocryptfs "$encrypted_folder" "$decrypted_folder"; then
+    echo "${ERROR} Failed to decrypt data from $encrypted_folder to $decrypted_folder."
+    exit 1
+fi
 
 "$browser" --no-remote --profile "$decrypted_folder" "$@" 2>/dev/null & PID=$!
 
 if [ "$use_cowsay" = true ]; then
-    cowsay $'Browser is running.\nClose it to secure your data.'
+    cowsay $'Browser is running.'
 else
-    printf "Browser is running.\nClose it to secure your data."
+    printf "Browser is running."
 fi
+echo ""
+echo "${WARNING} Data is decrypted and stored in $decrypted_folder, do not close this terminal or your data will stay decrypted."
+echo "${INFO} Close the browser to secure your data."
 
 wait "$PID"
 
 
-fusermount3 -u "$decrypted_folder"
+if ! fusermount3 -u "$decrypted_folder"; then
+    echo "${ERROR} Failed to unmount $decrypted_folder. Data is not secure!!!"
+    exit 1
+fi
 rmdir "$decrypted_folder"
 exit

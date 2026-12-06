@@ -1,5 +1,6 @@
 #!/bin/bash
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
+
 INSTALL_DIR="$HOME/.local/bin"
 PROJECT_DIR="$(pwd)"
 
@@ -16,6 +17,32 @@ QUESTION="${YELLOW}[ ? ]${RESET}"
 OK="${GREEN}[ OK ]${RESET}"
 
 
+PKG_INSTALL_CMD=""
+# Detect distro
+source /etc/os-release
+case "$ID" in
+    ubuntu|debian|linuxmint)
+        PKG_INSTALL_CMD=(apt install -y)
+        ;;
+    fedora|rhel)
+        PKG_INSTALL_CMD=(dnf install -y)
+        ;;
+    centos)
+        PKG_INSTALL_CMD=(yum install -y)
+        ;;
+    opensuse*|sles)
+        PKG_INSTALL_CMD=(zypper install -y)
+        ;;
+    arch|manjaro)
+        PKG_INSTALL_CMD=(pacman -S --needed --noconfirm)
+        ;;
+    *)
+        echo "Unsupported distribution: $ID"
+        exit 1
+        ;;
+esac
+
+
 required_package() {
     if command -v "$1" &> /dev/null; then
         return 0
@@ -24,10 +51,13 @@ required_package() {
     echo "${INFO} $1 is not installed."
     echo "${INFO} Installing $1..."
 
-    if ! sudo pacman -S --needed "$1"; then
-        echo "${ERROR} Failed to install $1."
+    sudo "${PKG_INSTALL_CMD[@]}" "$1" || {
+        echo "${ERROR} Failed to install $1. Please install it manually."
         exit 1
-    fi
+    }
+
+    echo "${INFO} $1 is not installed."
+    echo "${INFO} Installing $1..."
 
     echo "${OK} $1 has been installed successfully."
     return 0
@@ -75,5 +105,5 @@ gocryptfs -init "$encrypted_folder"
 # Post installation steps
 mkdir -p "$INSTALL_DIR"
 chmod +x "$PROJECT_DIR/start.sh"
-ln -sf "$PROJECT_DIR/start.sh" "$INSTALL_DIR/feb"\
+ln -sf "$PROJECT_DIR/start.sh" "$INSTALL_DIR/feb"
 echo "${OK} FEB installed successfully!"

@@ -50,7 +50,6 @@ feb -passwd
 ## Requirements
 
 - Linux
-- Distribution using pacman
 - gocryptfs
 - jq
 - fusermount3

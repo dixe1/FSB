@@ -52,7 +52,7 @@ esac
 
 # Installs a package if it is not already installed
 # Handles errors and exits if the installation fails, no need for `exit_if_error`
-required_package() {
+install_package() {
     if command -v "$1" &> /dev/null; then
         return 0
     fi
@@ -73,8 +73,8 @@ required_package() {
 }
 
 # Downloading dependencies
-required_package "jq"
-required_package "gocryptfs"
+install_package "jq"
+install_package "gocryptfs"
 
 # Loading config
 CONFIG="config.json"
@@ -82,9 +82,9 @@ use_cowsay=$(jq -r '.use_cowsay' "$CONFIG")
 encrypted_folder=$(jq -r '.encrypted_folder' "$CONFIG")
 
 if [ "$use_cowsay" = true ]; then
-    required_package "cowsay"
+    install_package "cowsay"
 fi
-required_package "$(jq -r '.browser' "$CONFIG")"
+install_package "$(jq -r '.browser' "$CONFIG")"
 
 
 if [ -d "$encrypted_folder" ]; then
@@ -119,5 +119,5 @@ fi
 # Post installation steps
 mkdir -p "$INSTALL_DIR"
 chmod +x "$PROJECT_DIR/start.sh"
-ln -sf "$PROJECT_DIR/start.sh" "$INSTALL_DIR/feb"
-echo "${OK} FEB installed successfully!"
+ln -sf "$PROJECT_DIR/start.sh" "$INSTALL_DIR/fsb"
+echo "${OK} FSB installed successfully!"

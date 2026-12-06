@@ -14,8 +14,9 @@ QUESTION="${YELLOW}[ ? ]${RESET}"
 
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 
-
+# ======================
 # Reinstall attribute
+# ======================
 if [ "$1" = "--reinstall" ]; then
     shift
     exec ./install.sh "$@"
@@ -32,9 +33,9 @@ browser=$(jq -r '.browser' "$CONFIG")
 use_cowsay=$(jq -r '.use_cowsay' "$CONFIG")
 
 
-# ===========================
+# ================
 # Wipe attribute
-# ===========================
+# ================
 if [ "$1" = "--wipe" ]; then
     read -r -p "${QUESTION} Do you want to delete all encrypted data? (y/N): " answer
     case "$answer" in
@@ -64,9 +65,9 @@ if [ "$1" = "--reset-password" ]|| [ "$1" = "-passwd" ]; then
 fi
 
 
-# ===========================
+# ================
 # Main script
-# ===========================
+# ================
 mkdir -p "$decrypted_folder"
 gocryptfs "$encrypted_folder" "$decrypted_folder" || exit 1
 

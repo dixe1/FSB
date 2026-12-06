@@ -19,9 +19,9 @@ It helps protect your browsing data from other people who use the same computer 
 
 ## How does it work?
 
-BrowserCrypt uses **gocryptfs**, a filesystem encryption tool.
+FSB uses **gocryptfs**, a filesystem encryption tool.
 
-Instead of storing your browser profile in a normal directory, BrowserCrypt stores it in an encrypted directory.
+Instead of storing your browser profile in a normal directory, FSB stores it in an encrypted directory.
 
 When you launch the program, gocryptfs mounts the encrypted data into a temporary directory. The browser uses that mounted directory as its profile.
 
@@ -29,11 +29,11 @@ After your session ends, the filesystem is unmounted and the data is no longer a
 
 ## Attributes
 
-FEB supports the following command-line attributes:
+FSB supports the following command-line attributes:
 
 | Attribute | Description |
 |---|---|
-| `--reinstall` | Reinstalls FEB and recreates the encrypted browser profile. Existing profile data will be deleted. |
+| `--reinstall` | Reinstalls FSB and recreates the encrypted browser profile. Existing profile data will be deleted. |
 | `--wipe` | Deletes all encrypted browser profile data. |
 | `--reset-password` | Changes the gocryptfs password. |
 | `-passwd` | Alias for `--reset-password`. |
@@ -41,10 +41,10 @@ FEB supports the following command-line attributes:
 ### Usage
 
 ```bash
-feb --reinstall
-feb --wipe
-feb --reset-password
-feb -passwd
+fsb --reinstall
+fsb --wipe
+fsb --reset-password
+fsb -passwd
 ```
 
 ## Requirements

@@ -63,15 +63,14 @@ Optional:
 Start the browser using:
 
 ```bash
-./start.sh
+fsb
 ```
 
 The program will:
 
 1. Mount the encrypted directory using gocryptfs.
 2. Start the browser with the decrypted profile.
-3. Wait until you press ENTER.
-4. Close the browser process.
+3. Wait until you close browser.
 5. Unmount the encrypted directory.
 6. Remove the temporary mount directory.
 
@@ -89,7 +88,7 @@ cd FSB
 Make the scripts executable:
 
 ```bash
-chmod +x install.sh start.sh
+chmod +x install.sh
 ```
 
 Run the installer:

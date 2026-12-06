@@ -27,6 +27,26 @@ When you launch the program, gocryptfs mounts the encrypted data into a temporar
 
 After your session ends, the filesystem is unmounted and the data is no longer available in decrypted form through that mount point.
 
+## Attributes
+
+FEB supports the following command-line attributes:
+
+| Attribute | Description |
+|---|---|
+| `--reinstall` | Reinstalls FEB and recreates the encrypted browser profile. Existing profile data will be deleted. |
+| `--wipe` | Deletes all encrypted browser profile data. |
+| `--reset-password` | Changes the gocryptfs password. |
+| `-passwd` | Alias for `--reset-password`. |
+
+### Usage
+
+```bash
+feb --reinstall
+feb --wipe
+feb --reset-password
+feb -passwd
+```
+
 ## Requirements
 
 - Linux

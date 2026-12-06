@@ -4,21 +4,29 @@ cd "$(dirname "$(readlink -f "$0")")" || exit 1
 INSTALL_DIR="$HOME/.local/bin"
 PROJECT_DIR="$(pwd)"
 
+
+# ================
+# COLOR CONSTANTS
+# ================
 GREEN=$'\033[0;32m'
 YELLOW=$'\033[0;33m'
 BLUE=$'\033[0;34m'
 RED=$'\033[0;31m'
 RESET=$'\033[0m'
 
+# ==========================================
+# LOG PREFIXES
+# ==========================================
 INFO="${BLUE}[ INFO ]${RESET}"
 WARNING="${YELLOW}[ WARNING ]${RESET}"
 ERROR="${RED}[ ERROR ]${RESET}"
 QUESTION="${YELLOW}[ ? ]${RESET}"
 OK="${GREEN}[ OK ]${RESET}"
 
-
-PKG_INSTALL_CMD=""
+# ==========================================
 # Detect distro
+# ==========================================
+PKG_INSTALL_CMD=""
 source /etc/os-release
 case "$ID" in
     ubuntu|debian|linuxmint)
@@ -42,7 +50,7 @@ case "$ID" in
         ;;
 esac
 
-
+# Installs a package if it is not already installed
 required_package() {
     if command -v "$1" &> /dev/null; then
         return 0
